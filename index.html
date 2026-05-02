@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000000;
+    color: #d4d4d4;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 16px;
+    line-height: 1.75;
+    min-height: 100vh;
+    padding: 0;
+  }
+  #terminal {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 10px;
+    min-height: 500px;
+  }
+  #output { margin-bottom: 8px; }
+  .line { margin: 1px 0; }
+  .out-line { display: block; margin: 1px 0; }
+  .prompt-echo { color: #e8a838; }
+  .cmd-text { color: #f0f0f0; }
+  .acc { color: #e8a838; }
+  .acc2 { color: #f0c96e; }
+  .hi { color: #f0f0f0; font-weight: 700; }
+  .blue { color: #7eb8f7; }
+  .red { color: #f47067; }
+  .muted { color: #555555; }
+  .bold { font-weight: 700; }
+  .section-header { color: #e8a838; font-weight: 700; display: block; margin-top: 12px; margin-bottom: 3px; letter-spacing: 0.03em; }
+  .input-line { display: flex; align-items: center; margin-top: 6px; }
+  .prompt-label { color: #e8a838; white-space: nowrap; }
+  #cmd-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f0f0f0;
+    font-family: inherit;
+    font-size: 16px;
+    flex: 1;
+    caret-color: #e8a838;
+    padding: 0 4px;
+  }
+  a { color: #7eb8f7; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .out-block { margin-bottom: 14px; }
+  .file-item { display: block; }
+  .bar-fill { color: #e8a838; }
+  .bar-empty { color: #2a2a2a; }
+</style>
+</head>
+<body>
+<div id="terminal">
+  <div id="output"></div>
+  <div class="input-line">
+    <span class="prompt-label" id="prompt-label">~ $&nbsp;</span>
+    <input id="cmd-input" autofocus autocomplete="off" spellcheck="false" />
+  </div>
+</div>
+
+<script>
+const output = document.getElementById('output');
+const input = document.getElementById('cmd-input');
+const promptLabel = document.getElementById('prompt-label');
+
+let cwd = '~';
+
+const fs = {
+  '~': ['about.txt', 'projects/', 'skills.txt', 'contact.txt', 'resume.pdf'],
+  '~/projects': ['bottleneck-predictor.md', 'preschool-platform.md', 'reddit-persona.md', 'wallet-scorer.md']
+};
+
+const fileContents = {
+  'about.txt': `
+<span class="section-header">tahir khan</span>
+<span class="out-line"><span class="acc">›</span> final year CS @ Manipal Institute of Technology, Bengaluru</span>
+<span class="out-line"><span class="acc">›</span> systems eng + applied ML, now going deep into probability &amp; stats</span>
+<span class="out-line"><span class="acc">›</span> heading toward quant — stats is the move</span>
+
+<span class="section-header">research</span>
+<span class="out-line"><span class="acc2">→</span> FYP: predicting kernel-level bottlenecks in HFT systems</span>
+<span class="out-line"><span class="acc2">→</span> eBPF instrumentation + XGBoost, sub-millisecond feature windows</span>
+<span class="out-line"><span class="acc2">→</span> the hard part isn't accuracy — it's making it run inside the system</span>
+
+<span class="section-header">currently</span>
+<span class="out-line"><span class="acc2">→</span> grinding Stats 110 + MIT OCW 18.01 → 18.06</span>
+<span class="out-line"><span class="acc2">→</span> open to internships &amp; fresher roles — SWE / quant / ML</span>
+<span class="out-line"><span class="acc2">→</span> not at a company rn, building things and studying</span>
+`,
+
+  'skills.txt': `
+<span class="section-header">systems</span>
+<span class="out-line">  C++       <span class="bar-fill">████████████</span><span class="bar-empty">░░</span>  strong</span>
+<span class="out-line">  eBPF      <span class="bar-fill">█████████░░░</span><span class="bar-empty">░░</span>  active FYP use</span>
+<span class="out-line">  Linux     <span class="bar-fill">██████████░░</span><span class="bar-empty">░░</span>  kernel-level work</span>
+
+<span class="section-header">ml / data</span>
+<span class="out-line">  Python    <span class="bar-fill">████████████</span><span class="bar-empty">░░</span>  daily driver</span>
+<span class="out-line">  XGBoost   <span class="bar-fill">██████████░░</span><span class="bar-empty">░░</span>  FYP + wallet proj</span>
+<span class="out-line">  sklearn   <span class="bar-fill">██████████░░</span><span class="bar-empty">░░</span>  pandas · numpy · seaborn</span>
+
+<span class="section-header">full-stack (preschool platform — real users)</span>
+<span class="out-line">  React.js · Node.js · Firebase · Tailwind CSS</span>
+<span class="out-line">  RBAC · Firestore schemas · real-time updates</span>
+<span class="out-line">  100+ daily users, built and shipped end-to-end</span>
+
+<span class="section-header">stats (in progress)</span>
+<span class="out-line">  probability theory · time-series analysis</span>
+<span class="out-line">  Stats 110 · MIT OCW 18.01 18.02 18.03 18.06</span>
+`,
+
+  'resume.pdf': `
+<span class="out-line"><span class="acc">→</span> opening resume...</span>
+`,
+
+  'contact.txt': `
+<span class="section-header">find me</span>
+<span class="out-line"><span class="blue">github</span>    <a href="https://github.com/PaalakPaneer" target="_blank">github.com/PaalakPaneer</a></span>
+<span class="out-line"><span class="blue">linkedin</span>  <a href="https://www.linkedin.com/in/tahir-kh/" target="_blank">linkedin.com/in/tahir-kh</a></span>
+<span class="out-line muted" style="margin-top:10px">or:  open github  /  open linkedin  /  open resume</span>
+`,
+
+  'bottleneck-predictor.md': `
+<span class="section-header">predictive OS bottleneck detection — FYP</span>
+<span class="out-line">predicts kernel-level bottlenecks in HFT-class workloads</span>
+<span class="out-line">before they hit performance — not after</span>
+<span class="out-line"> </span>
+<span class="out-line"><span class="blue">pipeline</span>  eBPF probes → C++ collector → sliding window features</span>
+<span class="out-line">          → XGBoost inference → automated mitigations</span>
+<span class="out-line"><span class="blue">targets</span>   scheduling jitter · IRQ contention · cache pressure</span>
+<span class="out-line"><span class="blue">hard part</span> signals only make sense in sub-ms windows</span>
+<span class="out-line">          overhead must stay near-zero or the whole point breaks</span>
+<span class="out-line"><span class="blue">stack</span>     C++ · Python · eBPF · XGBoost · ONNX · perf_events</span>
+<span class="out-line"><span class="blue">status</span>    in progress — targeting paper submission</span>
+`,
+
+  'preschool-platform.md': `
+<span class="section-header">preschool management platform</span>
+<span class="out-line">full-stack dashboard for a real school</span>
+<span class="out-line">100+ daily users, built and shipped end-to-end</span>
+<span class="out-line"> </span>
+<span class="out-line"><span class="blue">built</span>   real-time announcements · payment tracking</span>
+<span class="out-line">        RBAC · parent &amp; admin views · Firestore schema design</span>
+<span class="out-line">        optimised query latency · secure data isolation</span>
+<span class="out-line"><span class="blue">stack</span>   React.js · Tailwind CSS · Node.js · Firebase</span>
+<span class="out-line"><span class="blue">status</span>  live, in use</span>
+`,
+
+  'reddit-persona.md': `
+<span class="section-header">reddit persona generator</span>
+<span class="out-line">OSINT tool — scrapes Reddit activity, generates a psychological</span>
+<span class="out-line">and behavioural profile of any user</span>
+<span class="out-line"> </span>
+<span class="out-line"><span class="blue">output</span>  structured JSON + cited PDF report (Jinja2 + pdfkit)</span>
+<span class="out-line"><span class="blue">stack</span>   Python · OpenAI API · PRAW · Jinja2 · pdfkit</span>
+<span class="out-line"><span class="blue">status</span>  complete</span>
+`,
+
+  'wallet-scorer.md': `
+<span class="section-header">wallet credit scoring</span>
+<span class="out-line">interpretable credit score (300–1000) for 1000+ crypto wallets</span>
+<span class="out-line"> </span>
+<span class="out-line"><span class="blue">how</span>     KMeans → 6 behavioural archetypes from on-chain tx data</span>
+<span class="out-line">        dynamic base score + bonuses + penalties pipeline</span>
+<span class="out-line"><span class="blue">perf</span>    full scoring run under 90 seconds</span>
+<span class="out-line"><span class="blue">stack</span>   Python · Pandas · NumPy · Scikit-learn · Matplotlib</span>
+<span class="out-line"><span class="blue">status</span>  complete</span>
+`
+};
+
+const helpText = `
+<span class="section-header">commands</span>
+<span class="out-line"><span class="acc">ls</span>              list files here</span>
+<span class="out-line"><span class="acc">cat &lt;file&gt;</span>      read a file</span>
+<span class="out-line"><span class="acc">cd &lt;dir&gt;</span>        change directory</span>
+<span class="out-line"><span class="acc">cd ..</span>           go back</span>
+<span class="out-line"><span class="acc">open &lt;name&gt;</span>     github · linkedin · resume</span>
+<span class="out-line"><span class="acc">whoami</span>          the important question</span>
+<span class="out-line"><span class="acc">clear</span>           clean slate</span>
+<span class="out-line"><span class="acc">help</span>            this menu</span>
+<span class="out-line muted" style="margin-top:8px">start here →  ls  then  cat about.txt</span>
+`;
+
+const welcomeText = `<span class="out-line"><span class="hi">tahir khan</span> <span class="muted">—</span> <span class="acc">systems · ml · stats</span></span>
+<span class="out-line muted">type  help  for commands, or just try  ls</span>
+`;
+
+function appendOutput(html, isPrompt = false, cmdText = '') {
+  if (isPrompt) {
+    const line = document.createElement('div');
+    line.className = 'line';
+    line.innerHTML = `<span class="prompt-echo">${escHtml(cwd)} $</span> <span class="cmd-text">${cmdText}</span>`;
+    output.appendChild(line);
+  } else {
+    const block = document.createElement('div');
+    block.className = 'out-block';
+    block.innerHTML = html;
+    output.appendChild(block);
+  }
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function processCommand(raw) {
+  const cmd = raw.trim();
+  if (!cmd) return;
+
+  appendOutput('', true, escHtml(cmd));
+
+  const [base, ...args] = cmd.split(/\s+/);
+  const arg = args.join(' ');
+
+  switch(base.toLowerCase()) {
+    case 'help':
+      appendOutput(helpText); break;
+
+    case 'ls': {
+      const items = fs[cwd] || [];
+      const formatted = items.map(i =>
+        `<span class="out-line file-item">${i.endsWith('/') ? `<span class="blue bold">${i}</span>` : `<span class="acc">${i}</span>`}</span>`
+      ).join('');
+      appendOutput(formatted || '<span class="out-line muted">empty</span>');
+      break;
+    }
+
+    case 'cat': {
+      if (!arg) { appendOutput('<span class="out-line red">usage: cat &lt;filename&gt;</span>'); break; }
+      const content = fileContents[arg];
+      if (content) appendOutput(content);
+      else appendOutput(`<span class="out-line red">cat: ${escHtml(arg)}: no such file</span>`);
+      break;
+    }
+
+    case 'cd': {
+      if (!arg || arg === '~') { cwd = '~'; updatePrompt(); break; }
+      if (arg === '..') {
+        cwd = '~'; updatePrompt();
+        appendOutput(`<span class="out-line muted">back to ~</span>`);
+        break;
+      }
+      const target = arg.endsWith('/') ? arg.slice(0, -1) : arg;
+      const fullPath = `~/${target}`;
+      if (fs[fullPath]) {
+        cwd = fullPath; updatePrompt();
+        appendOutput(`<span class="out-line muted">now in ${escHtml(cwd)}</span>`);
+      } else {
+        appendOutput(`<span class="out-line red">cd: ${escHtml(arg)}: no such directory</span>`);
+      }
+      break;
+    }
+
+    case 'open': {
+      const shortcuts = {
+        github: 'https://github.com/PaalakPaneer',
+        linkedin: 'https://www.linkedin.com/in/tahir-kh/',
+        resume: './resume.pdf'
+      };
+      const url = shortcuts[arg.toLowerCase()];
+      if (url) {
+        appendOutput(`<span class="out-line acc">→ opening ${escHtml(arg)}...</span>`);
+        window.open(url, '_blank');
+      } else {
+        appendOutput(`<span class="out-line red">open: unknown — try github · linkedin · resume</span>`);
+      }
+      break;
+    }
+
+    case 'whoami':
+      appendOutput(`
+<span class="out-line"><span class="acc">tahir khan</span></span>
+<span class="out-line">writes C++ at 2am, does stats problems for fun</span>
+<span class="out-line">blames it on "dehydration" when things break</span>
+<span class="out-line">probably thinking about normal distributions right now</span>
+<span class="out-line muted" style="margin-top:6px">→ open to internships &amp; fresher roles — hit me up</span>
+`);
+      break;
+
+    case 'clear':
+      output.innerHTML = '';
+      appendOutput(welcomeText);   // re-render the header
+      break;
+
+    default:
+      appendOutput(`<span class="out-line red">command not found: ${escHtml(base)}</span>
+<span class="out-line muted">type  help  for available commands</span>`);
+  }
+}
+
+function updatePrompt() {
+  promptLabel.textContent = cwd + ' $ ';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+appendOutput(welcomeText);
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const val = input.value;
+    input.value = '';
+    processCommand(val);
+  }
+});
+document.getElementById('terminal').addEventListener('click', () => input.focus());
+</script>
+</body>
+</html>
