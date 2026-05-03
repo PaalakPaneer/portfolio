@@ -261,7 +261,7 @@ function processCommand(raw) {
       };
       const url = shortcuts[arg.toLowerCase()];
       if (url) {
-        appendOutput(`<span class="out-line acc">→ opening ${escHtml(arg)}...</span>`);
+        appendOutput(`<span class="out-line muted">→ opening ${escHtml(arg)}...</span>`);
         window.open(url, '_blank');
       } else {
         appendOutput(`<span class="out-line red">open: unknown — try github · linkedin · resume</span>`);
@@ -306,7 +306,7 @@ input.addEventListener('keydown', e => {
     processCommand(val);
   }
 });
-document.getElementById('terminal').addEventListener('click', () => input.focus());
+document.getElementById('terminal').addEventListener('click', () => input.focus({ preventScroll: true }));
 </script>
 </body>
 </html>
