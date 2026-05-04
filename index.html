@@ -83,7 +83,7 @@ const fileContents = {
 <span class="out-line"><span class="acc">›</span> heading toward quant — stats is the move</span>
 
 <span class="section-header">research</span>
-<span class="out-line"><span class="acc2">→</span> FYP: predicting kernel-level bottlenecks in HFT systems</span>
+<span class="out-line"><span class="acc2">→</span> FYP: predicting kernel-level bottlenecks in ultra-low latency / soft real-time systems</span>
 <span class="out-line"><span class="acc2">→</span> eBPF instrumentation + XGBoost, sub-millisecond feature windows</span>
 <span class="out-line"><span class="acc2">→</span> the hard part isn't accuracy — it's making it run inside the system</span>
 
@@ -102,10 +102,10 @@ const fileContents = {
 <span class="section-header">ml / data</span>
 <span class="out-line">  Python    <span class="bar-fill">████████████</span><span class="bar-empty">░░</span>  daily driver</span>
 <span class="out-line">  XGBoost   <span class="bar-fill">██████████░░</span><span class="bar-empty">░░</span>  FYP + wallet proj</span>
-<span class="out-line">  sklearn   <span class="bar-fill">██████████░░</span><span class="bar-empty">░░</span>  pandas · numpy · seaborn</span>
+<span class="out-line">  sklearn   <span class="bar-fill">██████████░░</span><span class="bar-empty">░░</span>  pandas · numpy · matplotlib</span>
 
-<span class="section-header">full-stack (preschool platform — real users)</span>
-<span class="out-line">  React.js · Node.js · Firebase · Tailwind CSS</span>
+<span class="section-header">web (freelance)</span>
+<span class="out-line">  React.js · Node.js · Firebase</span>
 <span class="out-line">  RBAC · Firestore schemas · real-time updates</span>
 <span class="out-line">  100+ daily users, built and shipped end-to-end</span>
 
@@ -126,8 +126,8 @@ const fileContents = {
 `,
 
   'bottleneck-predictor.md': `
-<span class="section-header">predictive OS bottleneck detection — FYP</span>
-<span class="out-line">predicts kernel-level bottlenecks in HFT-class workloads</span>
+<span class="section-header">kernel-level performance anomaly detection (research)</span>
+<span class="out-line">predicts kernel-level bottlenecks in ultra-low latency workloads</span>
 <span class="out-line">before they hit performance — not after</span>
 <span class="out-line"> </span>
 <span class="out-line"><span class="blue">pipeline</span>  eBPF probes → C++ collector → sliding window features</span>
@@ -135,7 +135,7 @@ const fileContents = {
 <span class="out-line"><span class="blue">targets</span>   scheduling jitter · IRQ contention · cache pressure</span>
 <span class="out-line"><span class="blue">hard part</span> signals only make sense in sub-ms windows</span>
 <span class="out-line">          overhead must stay near-zero or the whole point breaks</span>
-<span class="out-line"><span class="blue">stack</span>     C++ · Python · eBPF · XGBoost · ONNX · perf_events</span>
+<span class="out-line"><span class="blue">stack</span>     C++ · Python · eBPF/BCC · XGBoost · ONNX Runtime</span>
 <span class="out-line"><span class="blue">status</span>    in progress — targeting paper submission</span>
 `,
 
@@ -147,13 +147,13 @@ const fileContents = {
 <span class="out-line"><span class="blue">built</span>   real-time announcements · payment tracking</span>
 <span class="out-line">        RBAC · parent &amp; admin views · Firestore schema design</span>
 <span class="out-line">        optimised query latency · secure data isolation</span>
-<span class="out-line"><span class="blue">stack</span>   React.js · Tailwind CSS · Node.js · Firebase</span>
-<span class="out-line"><span class="blue">status</span>  live, in use</span>
+<span class="out-line"><span class="blue">stack</span>   React.js · Node.js · Firebase</span>
+<span class="out-line"><span class="blue">status</span>  complete</span>
 `,
 
   'reddit-persona.md': `
 <span class="section-header">reddit persona generator</span>
-<span class="out-line">OSINT tool — scrapes Reddit activity, generates a psychological</span>
+<span class="out-line">scrapes Reddit activity, generates a psychological</span>
 <span class="out-line">and behavioural profile of any user</span>
 <span class="out-line"> </span>
 <span class="out-line"><span class="blue">output</span>  structured JSON + cited PDF report (Jinja2 + pdfkit)</span>
@@ -167,8 +167,9 @@ const fileContents = {
 <span class="out-line"> </span>
 <span class="out-line"><span class="blue">how</span>     KMeans → 6 behavioural archetypes from on-chain tx data</span>
 <span class="out-line">        dynamic base score + bonuses + penalties pipeline</span>
-<span class="out-line"><span class="blue">perf</span>    full scoring run under 90 seconds</span>
-<span class="out-line"><span class="blue">stack</span>   Python · Pandas · NumPy · Scikit-learn · Matplotlib</span>
+<span class="out-line">        evaluated clustering quality via silhouette score</span>
+<span class="out-line"><span class="blue">perf</span>    full scoring run under ~10 seconds</span>
+<span class="out-line"><span class="blue">stack</span>   Python · Pandas · NumPy · Scikit-learn</span>
 <span class="out-line"><span class="blue">status</span>  complete</span>
 `
 };
@@ -281,7 +282,7 @@ function processCommand(raw) {
 
     case 'clear':
       output.innerHTML = '';
-      appendOutput(welcomeText);   // re-render the header
+      appendOutput(welcomeText);
       break;
 
     default:
